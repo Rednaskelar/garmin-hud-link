@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a parser, HUD-link, speed or UI problem (redact personal data!)
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Do not paste raw diagnostics, real addresses/route names,
+        device serials or Maps APKs.** Redact or trim log excerpts first. Security/privacy
+        issues: use the private advisory link in SECURITY.md instead.
+  - type: input
+    id: app-version
+    attributes:
+      label: HUD Link version
+      placeholder: "e.g. 1.4.2 (About card)"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone / Android / Maps version
+      placeholder: "e.g. Galaxy, Android 12, Google Maps 26.49"
+    validations:
+      required: true
+  - type: dropdown
+    id: hud
+    attributes:
+      label: HUD
+      options:
+        - Garmin HUD+
+        - Garmin HUD (plain)
+        - Other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: Which HUD fields were wrong (arrow, distance, time, speed, ___)? Was the phone locked? Did navigation end?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Start navigation...\n2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted log excerpt
+      description: Relevant nav-dumps rows (title/text/subText/iconResName) and matching packet-log lines. Replace street names and addresses.
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed personal data (addresses, route history, device identifiers) and did not attach Maps assets or keystores.
+          required: true

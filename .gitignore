@@ -1,0 +1,49 @@
+# Gradle / Android build output
+.gradle/
+.kotlin/
+build/
+**/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+/.idea/
+local.properties
+*.apk
+*.aab
+
+# Signing material and local secrets — never commit these.
+*.jks
+*.keystore
+keystore.properties
+
+# Local release staging
+/dist/
+
+# Field-test data, research dumps and the raw cat source pack.
+# The app ships only the converted MP3s under app/src/main/assets/cat-sounds/.
+/logs/
+/maps/
+/artifacts/
+/KittyCatMeowMeow/
+*.zip
+*.log
+*.jsonl
+apkpure_page.html
+uptodown_page.html
+shot.png
+shot-*.png
+ui*.xml
+p[0-9]*.xml
+q[0-9]*.xml
+u[0-9]*.xml
+
+# Internal development / field notes (contain route history and device details).
+/AUDIT_REPORT.md
+/PORT_REPORT.md
+/PLAN.md
+/FRIEND_DEVICE_CHECKLIST.md
+/PRODUCT_PLAN.md
+
+# Harness/tooling residue
+.acl-recovery/

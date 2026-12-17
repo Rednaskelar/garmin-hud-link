@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light system theme: warm cream window/splash; Compose uses the VFD Cat light scheme. -->
+    <style name="Theme.GarminHudLink" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/hud_cream</item>
+        <item name="android:colorAccent">@color/hud_amber</item>
+    </style>
+</resources>

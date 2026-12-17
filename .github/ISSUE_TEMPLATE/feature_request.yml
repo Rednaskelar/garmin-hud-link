@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a parser wording, HUD behaviour or UX improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: A concrete driving/notification example helps; remove real addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives / anything already tried
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Project constraints
+      options:
+        - label: I understand the app stays offline-only (no INTERNET permission) and does not bundle or redistribute Google Maps artwork.
+          required: true

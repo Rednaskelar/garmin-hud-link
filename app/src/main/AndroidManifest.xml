@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Legacy BT permissions for API ≤ 30 -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <!-- Uncapped: GPS Doppler speed (Road B) needs fine location on all API levels.
+         Android 12+ requires FINE and COARSE to be declared and requested together. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Android 12+ runtime permissions -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <!-- Foreground service: GPS speed keeps flowing when the app is in the background
+         (or the screen is off). FOREGROUND_SERVICE_LOCATION is mandatory on API 34+. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Android 13+ runtime gate for ALL notifications — including the FGS status
+         line. A16 field report 2026-12-15: startForeground fgOk=true yet the shade
+         stayed empty; without this declaration the permission can never be granted
+         and every notify() is silently dropped. API <= 32 ignores it. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- M0 round 8: Android 11+ package visibility. Without this the Maps package
+         is INVISIBLE to this app (targetSdk >= 30): getResourcesForApplication /
+         createPackageContext throw NameNotFoundException, breaking cross-process
+         resource loads (maneuver_* vectors + notification icon resolution). -->
+    <queries>
+        <package android:name="com.google.android.apps.maps" />
+        <package android:name="com.google.android.apps.navlite" />
+    </queries>
+
+    <application
+        tools:targetApi="33"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.GarminHudLink">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.GarminHudLink"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- M0: Google Maps navigation notification dumper.
+             Grant in Settings → Apps → Special app access → Notification access. -->
+        <service
+            android:name=".nav.NavDumper"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- M4: foreground service keeping GPS speed alive outside the UI. Started from
+             the UI (foreground) when "speed from GPS" is toggled; STOP_STICKY-free — the
+             toggle owns the lifecycle. -->
+        <service
+            android:name=".HudService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+    </application>
+
+</manifest>

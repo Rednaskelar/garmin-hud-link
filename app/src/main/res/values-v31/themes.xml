@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ splash: cream field + VFD Cat adaptive icon. -->
+    <style name="Theme.GarminHudLink" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/hud_cream</item>
+        <item name="android:windowSplashScreenBackground">@color/hud_cream</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:colorAccent">@color/hud_amber</item>
+    </style>
+</resources>

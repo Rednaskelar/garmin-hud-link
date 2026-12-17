@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark system theme: void window/splash; Compose uses the VFD Cat dark scheme. -->
+    <style name="Theme.GarminHudLink" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/hud_void</item>
+        <item name="android:colorAccent">@color/hud_green</item>
+    </style>
+</resources>

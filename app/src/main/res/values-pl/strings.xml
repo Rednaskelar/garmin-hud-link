@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Marka: nie tłumaczymy. -->
+    <string name="app_name">HUD Link</string>
+
+    <!-- Tytuły sekcji. W buildach debug numery kroków ①–⑧ dokłada kod; release pokazuje
+         same tytuły (karty dev są tam ukryte). -->
+    <string name="section_permissions">Uprawnienia</string>
+    <string name="section_bluetooth">Bluetooth</string>
+    <string name="section_live_nav">Nawigacja na żywo</string>
+    <string name="section_status">Status</string>
+    <string name="section_setup">Konfiguracja</string>
+    <string name="section_test_arrow">Test strzałki</string>
+    <string name="section_about">O HUD Link</string>
+
+    <!-- Karta ① Uprawnienia -->
+    <string name="perm_notification_access">Dostęp do powiadomień (Google Maps)</string>
+    <string name="perm_bluetooth">Uprawnienia Bluetooth</string>
+    <string name="perm_location">Lokalizacja (prędkość z GPS)</string>
+    <string name="perm_post_notifications">Powiadomienia (pasek stanu HUD)</string>
+    <string name="perm_sensitive_notifications">Wrażliwe powiadomienia (treść Google Maps)</string>
+    <string name="status_granted">przyznano</string>
+    <string name="status_missing">brak</string>
+    <string name="status_approximate">przybliżona</string>
+    <string name="status_ok">OK</string>
+    <string name="status_hidden_count">ukryte ×%1$d</string>
+    <string name="btn_grant_location">Zezwól na lokalizację</string>
+    <string name="btn_notification_access_settings">Ustawienia dostępu do powiadomień</string>
+    <string name="btn_grant_notifications">Zezwól na powiadomienia</string>
+    <string name="btn_grant_bluetooth">Zezwól na Bluetooth</string>
+    <string name="btn_enable_bluetooth">Włącz Bluetooth</string>
+    <string name="btn_open_maps_notification_settings">Otwórz ustawienia powiadomień Google Maps</string>
+    <string name="btn_app_settings">Ustawienia aplikacji</string>
+    <string name="permissions_caption">Dokładna lokalizacja (Fine + Coarse, żądane razem) jest potrzebna do prędkości z GPS; przyznanie wyłącznie przybliżonej lokalizacji pozostawia prędkość wyłączoną. Usługa pierwszoplanowa i powiadomienie o stanie również wymagają lokalizacji. Najpierw sparuj Garmin HUD / HUD+ w systemowych ustawieniach Bluetooth — SPP nie obsługuje parowania w aplikacji. Na Androidzie 12: przyznaj uprawnienia do urządzeń w pobliżu (wyszukiwanie i łączenie). W starszych Androidach: przyznaj lokalizację. Wiersz „Powiadomienia” to uprawnienie systemowe Androida 13+ dla naszego własnego paska stanu — bez niego panel powiadomień pozostaje pusty. Jeśli powyższy znak ⚠️ kiedykolwiek się zapali, zezwól na wrażliwą treść dla Google Maps (Ustawienia → Powiadomienia → Wrażliwe powiadomienia → Google Maps; przycisk otwiera ustawienia powiadomień Google Maps, gdzie na nowszych Androidach znajduje się ta opcja). Jeśli Android przestanie pokazywać monit o uprawnienie, użyj „Ustawień aplikacji”.</string>
+
+    <!-- Komunikaty o uprawnieniach z ReconViewModel.permissionNotice -->
+    <string name="notice_approx_granted">Przyznano tylko przybliżoną lokalizację — prędkość z GPS wymaga dokładnej lokalizacji. Prędkość pozostaje wyłączona.</string>
+    <string name="notice_approx_is_granted">Przyznana jest tylko przybliżona lokalizacja — prędkość z GPS wymaga dokładnej lokalizacji. Prędkość pozostaje wyłączona.</string>
+    <string name="notice_location_denied">Odmówiono dostępu do lokalizacji — prędkość z GPS wymaga dokładnej lokalizacji. Prędkość pozostaje wyłączona.</string>
+    <string name="notice_speed_unavailable">Prędkość z GPS jest niedostępna na tym urządzeniu (usługa lokalizacji odmówiła).</string>
+    <string name="notice_need_location">Prędkość z GPS wymaga dokładnej lokalizacji — najpierw przyznaj dostęp do lokalizacji.</string>
+
+    <!-- Karta ② Bluetooth -->
+    <string name="btn_scan">Skanuj</string>
+    <string name="btn_scanning">Skanowanie…</string>
+    <string name="btn_stop">Stop</string>
+    <string name="btn_refresh_paired">Odśwież sparowane</string>
+    <string name="btn_connect">Połącz</string>
+    <string name="btn_disconnect">Rozłącz</string>
+    <string name="bluetooth_empty">Brak urządzeń. Włącz Garmin HUD / HUD+, a następnie naciśnij „Skanuj”. Zwykle pojawia się jako „Garmin HUD” lub „Garmin HUD+”.</string>
+    <string name="bluetooth_unknown_name">(nieznana nazwa)</string>
+    <string name="bluetooth_device_paired">%1$s · sparowane</string>
+    <string name="bluetooth_device_new">%1$s · nowe</string>
+    <!-- Przełącznik „pokaż wszystkie” w karcie Bluetooth (Konfiguracja + kreator): pokazuje też urządzenia bez „HUD” w nazwie. -->
+    <string name="bluetooth_show_all">Pokaż wszystkie urządzenia Bluetooth</string>
+
+    <!-- Karta ⑧ Nawigacja na żywo + okno Kącik kotka -->
+    <string name="cat_mode_button_on">Tryb kotka WŁ. 🐱</string>
+    <string name="cat_mode_button">Tryb kotka 🐱</string>
+    <string name="cat_corner_title">Kącik kotka 🐱</string>
+    <string name="btn_done">Gotowe</string>
+    <string name="cat_mode_switch">Tryb kotka 🐱</string>
+    <string name="cat_words_switch">Cykl MEOW/MRRR, gdy brak nawigacji 🐱</string>
+    <string name="cat_ninelives_switch">Sztuczny zegar 9:99 w trybie kotka 🕘</string>
+    <string name="cat_nom_switch">Wariant bez litery M (zwykły HUD) 🐾</string>
+    <string name="cat_sounds_switch">Odgłosy kotka przy połączeniu z HUD (tryb kotka włączony) 🐱</string>
+    <string name="cat_greeting_switch">Powitanie / komunikat o pracy na starcie nawigacji (tryb kotka włączony) 🐈</string>
+    <string name="cat_meow_test_caption">Test miauczenia odtwarza teraz przez głośnik losowy klip z paczki odgłosów kotka — sprawdzenie toru audio bez ponownego łączenia.</string>
+    <string name="btn_meow_test">Test miauczenia 🐾</string>
+    <string name="cat_last_meow">Ostatnie miauczenie: %1$s</string>
+    <string name="cat_corner_caption">Tryb kotka to główny przełącznik: WYŁ. oznacza brak wszystkich funkcji kota (MEOW/MRRR, powitania, 9:99 i miauczenia przy połączeniu); WŁ. włącza funkcje poniżej, każdą z własnym przełącznikiem. Cykl MEOW/MRRR działa, gdy nawigacja nie jest aktywna, i pauzuje podczas nawigacji; sztuczny zegar 9:99 jest opcjonalny i domyślnie wyłączony. Na starcie nawigacji może pojawić się powitanie „ME WORK NOW MEOW” (jednostki bez M: NEKO WORK NOW PRRR) przez ok. 5,6 s, potem przejmuje dystans. Wartości przełączników są zachowywane, gdy tryb kotka jest wyłączony.</string>
+    <string name="speed_from_gps">Prędkość z GPS 🛰️</string>
+    <string name="speed_from_gps_value">Prędkość z GPS 🛰️ %1$d km/h</string>
+    <string name="eta_clock_switch">Pole czasu pokazuje godzinę przyjazdu 🕐</string>
+    <string name="speed_waiting_fix">Czekam na sygnał GPS z prędkością — potrzebna jest widoczność nieba; w pomieszczeniach zwykle brak sygnału.</string>
+    <string name="speed_off_no_hud">GPS pozostaje wyłączony, dopóki HUD nie jest połączony — uruchomi się, gdy tylko pojawi się połączenie.</string>
+    <string name="cat_mode_active_caption">Tryb kotka WŁ.; przełączniki w Kąciku kotka decydują, co działa: cykl MEOW/MRRR (włączony, gdy nawigacja nie jest aktywna; wyłączony = brak słów kotka), opcjonalny zegar 9:99 (tylko z cyklem), powitanie na starcie nawigacji i miauczenie przy połączeniu. Cykl pauzuje podczas nawigacji i wraca po zakończeniu trasy. Testy czcionki: MEOW potwierdzone na sprzęcie; NYAA niemożliwe (Y wyświetla się jako puste). Czcionka zwykłego HUD nie ma M → włącz wariant bez M, aby uzyskać NEKO ↔ PRRR.</string>
+    <string name="language_title">Język</string>
+    <string name="language_caption">Natychmiast zmienia język interfejsu aplikacji. Komunikaty połączenia/statusu HUD i narzędzia deweloperskie pozostają na razie po angielsku.</string>
+    <string name="language_system">Domyślny systemowy</string>
+    <string name="language_en">English</string>
+    <string name="language_pl">Polski</string>
+    <string name="language_de">Deutsch</string>
+    <string name="live_no_state_caption">Brak jeszcze stanu nawigacji na żywo. Rozpocznij trasę w Google Maps — ta karta pokazuje, co odbiera HUD: tytuł→dystans, tekst→manewr, subText→pozostały czas/ETA, ikona→weryfikacja. Aplikacja odświeża HUD co 4 s podczas aktywnej trasy (HUD samoczynnie się czyści po ok. 7 s).</string>
+    <string name="live_recalc_badge">PRZELICZANIE — ostatni stan</string>
+    <string name="live_arrived_badge">NA MIEJSCU 🎉</string>
+    <string name="live_state_arrow">strzałka: %1$s · %2$s</string>
+    <string name="live_state_to_turn">do skrętu: %1$s</string>
+    <string name="live_state_remaining">pozostało: %1$s · %2$s</string>
+    <string name="live_state_eta">ETA: %1$s · ulica: %2$s</string>
+    <string name="live_state_raw">surowe dane: %1$s / %2$s / %3$s</string>
+    <!-- Formaty wartości w wierszach stanu nawigacji. -->
+    <string name="duration_hm">%1$d godz. %2$d min</string>
+    <string name="distance_km">%1$.1f km</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="distance_decimal_unit">%1$.1f %2$s</string>
+
+    <!-- Nagłówek stanu na ekranie głównym + główna akcja. Zatrzymaj = vm.disconnect():
+         aplikacja pozostaje otwarta; dotychczasowe 10-minutowe automatyczne wyłączanie
+         i automatyczne łączenie przy starcie pozostają bez zmian. -->
+    <string name="home_status_connection">Połączenie</string>
+    <string name="home_status_connected">Połączono</string>
+    <string name="home_status_connected_to">Połączono — %1$s</string>
+    <string name="home_status_connecting">Łączenie…</string>
+    <string name="home_status_disconnected">Brak połączenia</string>
+    <string name="home_status_nav">Nawigacja</string>
+    <string name="home_status_nav_active">Nawigacja aktywna</string>
+    <string name="home_status_nav_idle">Brak nawigacji</string>
+    <string name="home_status_speed">Prędkość</string>
+    <string name="home_status_speed_value">%1$d km/h</string>
+    <string name="home_status_speed_waiting">GPS włączony — czekam na sygnał</string>
+    <string name="home_status_speed_off">GPS wyłączony</string>
+    <string name="home_reminder_notification_access">Brak dostępu do powiadomień — otwórz Konfigurację, aby go przyznać.</string>
+    <string name="home_reminder_bluetooth">Brak uprawnień Bluetooth — otwórz Konfigurację, aby je przyznać.</string>
+    <string name="home_reminder_no_hud">Brak zapisanego HUD — otwórz Konfigurację, aby sparować Garmin HUD / HUD+.</string>
+    <string name="home_stop_caption">Zatrzymaj rozłącza HUD i pozostawia HUD Link otwarty. Gdy HUD nie jest połączony, aplikacja nadal wyłącza się po 10 minutach.</string>
+    <string name="btn_stop_hud">Zatrzymaj</string>
+    <string name="btn_connect_hud">Połącz z HUD</string>
+    <string name="btn_setup_hud">Skonfiguruj HUD</string>
+
+    <!-- Kreator pierwszego uruchomienia (4 kroki; pokazywany, gdy onboardingDone = false) -->
+    <string name="onboarding_step">Krok %1$d z %2$d</string>
+    <string name="onboarding_welcome_title">Witaj w HUD Link</string>
+    <string name="onboarding_welcome_body">HUD Link wyświetla nawigację Google Maps na Garmin HUD / HUD+ przez Bluetooth: następny manewr, dystans, pozostały czas / ETA i opcjonalną prędkość z GPS.</string>
+    <string name="onboarding_privacy_no_network">Brak uprawnienia do internetu — nic nie opuszcza telefonu poza pakietami HUD przez Bluetooth.</string>
+    <string name="onboarding_privacy_notifications">Czyta wyłącznie powiadomienia nawigacji Google Maps — bez przechwytywania ekranu.</string>
+    <string name="onboarding_privacy_location">Prędkość z GPS jest opcjonalna; dokładna lokalizacja jest używana tylko wtedy, gdy ją włączysz.</string>
+    <string name="onboarding_privacy_diagnostics">Diagnostyka (dziennik pakietów, zrzuty powiadomień) pozostaje w pamięci aplikacji i jest udostępniana tylko wtedy, gdy sam ją wyeksportujesz.</string>
+    <string name="onboarding_permissions_body">Najpierw kroki wymagane; opcjonalne możesz przyznać później.</string>
+    <string name="onboarding_notif_access_why">Pozwala HUD Link odczytywać powiadomienie nawigacji Google Maps.</string>
+    <string name="onboarding_bt_why">Pozwala HUD Link znaleźć Twój HUD i połączyć się z nim.</string>
+    <string name="onboarding_post_notif_why">Pokazuje stały pasek stanu HUD i jego przycisk Stop.</string>
+    <string name="onboarding_location_why">Opcjonalnie: prędkość z GPS. Wybierz dokładną lokalizację, aby mierzyć prędkość; przybliżona wyłącza prędkość.</string>
+    <string name="onboarding_sensitive_why">Tylko jeśli treść Google Maps jest ukrywana na ekranie blokady.</string>
+    <string name="onboarding_permissions_hint">Możesz przejść dalej — brakujące uprawnienia przyznasz później w Konfiguracji.</string>
+    <string name="onboarding_app_settings_hint">Jeśli Android przestanie pokazywać monit o uprawnienie, użyj „Ustawień aplikacji”.</string>
+    <string name="onboarding_pair_title">Parowanie i połączenie</string>
+    <string name="onboarding_pair_body">Najpierw sparuj Garmin HUD / HUD+ w systemowych ustawieniach Bluetooth — aplikacja nie obsługuje parowania.</string>
+    <string name="onboarding_pair_hint">Brak HUD pod ręką? Kontynuuj bez HUD i połącz się później w Konfiguracji.</string>
+    <string name="onboarding_ready_title">Gotowe</string>
+    <string name="onboarding_ready_body">Otwórz Google Maps i rozpocznij trasę — HUD Link wyświetla następny manewr na Garmin HUD / HUD+.</string>
+    <string name="onboarding_ready_check_arrow">Strzałka następnego manewru, dystans i czas / ETA na HUD.</string>
+    <string name="onboarding_ready_check_speed">Opcjonalnie: prędkość z GPS, zegar ETA i tryb kotka na ekranie głównym.</string>
+    <string name="onboarding_ready_check_autoconnect">Automatyczne łączenie jest włączone: gdy HUD jest zapisany, HUD Link łączy się z nim ponownie przy starcie.</string>
+    <string name="onboarding_ready_test_hint">HUD powinien przez około 5 sekund pokazywać strzałkę w prawo i 300 m, a potem sam ją wyczyścić.</string>
+    <string name="onboarding_ready_test_off">Połącz HUD w Konfiguracji, aby wysłać testową strzałkę.</string>
+
+    <!-- Akcje kreatora / Konfiguracji -->
+    <string name="btn_get_started">Zaczynamy</string>
+    <string name="btn_skip_setup">Pomiń konfigurację</string>
+    <string name="btn_next">Dalej</string>
+    <string name="btn_back">Wstecz</string>
+    <string name="btn_go_home">Przejdź do strony głównej</string>
+    <string name="btn_continue_without_hud">Kontynuuj bez HUD</string>
+    <string name="btn_run_setup_wizard">Uruchom kreator konfiguracji</string>
+    <string name="btn_setup">Konfiguracja</string>
+    <string name="btn_open_bluetooth_settings">Otwórz ustawienia Bluetooth</string>
+    <string name="btn_open_settings">Ustawienia</string>
+    <string name="btn_grant">Przyznaj</string>
+    <string name="btn_send_test_arrow">Wyślij testową strzałkę</string>
+
+    <!-- Strona Konfiguracji: test strzałki -->
+    <string name="test_arrow_caption">Gdy HUD jest połączony, naciśnij przycisk: HUD powinien przez około 5 sekund pokazać strzałkę w prawo i 300 m, a potem sam wyczyścić ekran. Działa z Garmin HUD / HUD+.</string>
+    <string name="test_arrow_connect_first">Najpierw połącz HUD — patrz sekcja Bluetooth powyżej.</string>
+
+    <!-- Karta diagnostyki (buildy release; buildy debug pokazują te same dane w kartach dev) -->
+    <string name="section_diagnostics">Diagnostyka</string>
+    <string name="diagnostics_caption">Logi i zrzuty pozostają w pamięci aplikacji na tym telefonie i są dołączane do eksportowanego ZIP-a. Zawierają prawdziwe dane trasy (nazwy ulic, godziny przyjazdu, dodatkowe pola powiadomień). Magazyny są ograniczane i rotowane — dziennik pakietów ok. 2 MB ×2, zrzuty ok. 8 MB ×2, ikony PNG 2000 plików / 64 MB; „Wyczyść dziennik” / „Wyczyść zrzuty” usuwają je z aplikacji. Wersje debug dodają narzędzia M0 (profil transmisji, macierz weryfikacji, nadawanie surowych pakietów, symulację nawigacji).</string>
+    <string name="diagnostics_log_heading">Dziennik pakietów (najnowsze u góry, ostatnie 300)</string>
+    <string name="diagnostics_log_empty">Brak wpisów w dzienniku — połącz się z urządzeniem Garmin HUD / HUD+ i rozpocznij trasę.</string>
+    <string name="diagnostics_dumps_count">Zebrane zrzuty powiadomień: %1$d</string>
+    <string name="diagnostics_clear_dumps_title">Wyczyścić zrzuty powiadomień?</string>
+    <string name="diagnostics_clear_dumps_body">Usuwa zebrane zrzuty powiadomień Google Maps i wszystkie zapisane ikony PNG z pamięci aplikacji. Tej operacji nie można cofnąć.</string>
+    <string name="diagnostics_export_failed">Eksport nie powiódł się: %1$s</string>
+    <string name="btn_export_diagnostics">Eksportuj ZIP diagnostyczny</string>
+    <string name="btn_exporting">Eksportowanie…</string>
+    <string name="btn_clear_log">Wyczyść dziennik</string>
+    <string name="btn_clear_dumps">Wyczyść zrzuty</string>
+    <string name="btn_cancel">Anuluj</string>
+    <string name="btn_delete">Usuń</string>
+
+    <!-- Karta O HUD Link (procedura M0 zostaje po angielsku: tylko debug) -->
+    <string name="about_summary">Wyświetla nawigację Google Maps na Garmin HUD / HUD+ przez Bluetooth: następny manewr, dystans, pozostały czas / ETA i opcjonalną prędkość z GPS.</string>
+    <string name="about_dev_mode_switch">Tryb programisty 🛠</string>
+    <string name="about_dev_mode_caption">Tryb programisty odsłania: profil transmisji, macierz weryfikacji, nadawanie surowych pakietów, dziennik pakietów, zrzuty powiadomień i symulację nawigacji.</string>
+    <string name="about_steps">1. Przyznaj dostęp do powiadomień i uprawnienia Bluetooth (oraz lokalizację do prędkości z GPS). 2. Sparuj Garmin HUD / HUD+ w systemowych ustawieniach Bluetooth. 3. Połącz się na ekranie głównym (lub w Konfiguracji). 4. Rozpocznij nawigację w Google Maps — HUD wyświetla następny manewr, dystans i czas.</string>
+    <string name="about_disclaimer">HUD Link v%1$s — nieoficjalna aplikacja, niezwiązana z Garminem ani Google. Garmin HUD/HUD+ i Google Maps są znakami towarowymi ich właścicieli.</string>
+    <string name="about_credits">Protokół przeniesiony z skyforcetw/Garminuino (MIT © 2019 skyforce Shen) + gist gabonatora. Szablony strzałek są renderowane na urządzeniu z zainstalowanych Google Maps; żadna grafika Google nie jest dołączona do aplikacji.</string>
+    <string name="about_cat_credits">Odgłosy kotka: sweet_niche (Freesound).</string>
+    <string name="home_status_unreachable">HUD nieosiągalny</string>
+    <string name="home_status_bt_off">Bluetooth jest wyłączony</string>
+    <string name="home_status_bt_permission">Brak uprawnień Bluetooth</string>
+    <string name="home_status_unreachable_hint">Sprawdź, czy HUD jest włączony i w zasięgu oraz czy Bluetooth jest włączony.</string>
+    <string name="notif_status_connected_idle">Połączono · bezczynny</string>
+    <string name="notif_status_navigating">Nawigacja</string>
+    <string name="notif_status_navigating_summary">Nawigacja · %1$s</string>
+    <string name="nav_summary_min_left">%1$d min do końca</string>
+    <string name="notif_action_stop">Zatrzymaj</string>
+</resources>

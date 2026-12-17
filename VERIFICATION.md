@@ -15,7 +15,7 @@ in this repository; the numbers below are copied from the local verification run
 | Localization | 168 string keys each in `values`, `values-pl`, `values-de` |
 | Manifest/package | `com.meow.garminhudlink`, version 1.4.2 (versionCode 15), minSdk 24, targetSdk 37 |
 | Build environment | Windows 11, JDK 25 (Gradle daemon toolchain), Android SDK platform 37.0 |
-| GitHub Actions | Android CI green on `92172cd` (tests, lint, debug + unsigned release); Release APK workflow dispatch green with signing secrets, signature verified |
+| GitHub Actions | Android CI green on `92172cd` and `b72daa7`; Release APK workflow green on tag `v1.4.2`; [release v1.4.2](https://github.com/Rednaskelar/garmin-hud-link/releases/tag/v1.4.2) published with the signed APK (signature and version 1.4.2/15 re-verified after download) |
 
 The release APK was installed and launched on an Android 12 phone; Home and the status
 notification rendered normally. The app was force-stopped after the desk check. The HUD was

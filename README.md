@@ -7,6 +7,7 @@ ETA clock, a 4 s idle keep-awake and a cat-themed MEOW/MRRR screen saver.
 
 [![Android CI](https://github.com/Rednaskelar/garmin-hud-link/actions/workflows/android.yml/badge.svg)](https://github.com/Rednaskelar/garmin-hud-link/actions/workflows/android.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Rednaskelar/garmin-hud-link?sort=semver)](https://github.com/Rednaskelar/garmin-hud-link/releases/latest)
 ![Platform](https://img.shields.io/badge/platform-Android%207%2B-3ddc84)
 
 <img src="docs/icon-vfd-cat.png" alt="HUD Link cat-head arrow icon" width="120" align="right">
@@ -70,9 +71,9 @@ ETA clock, a 4 s idle keep-awake and a cat-themed MEOW/MRRR screen saver.
 
 ## Install
 
-Releases are published on the
-[GitHub Releases page](https://github.com/Rednaskelar/garmin-hud-link/releases) once
-available. Install the signed APK, then grant Notification access and Bluetooth/Nearby
+Download the latest signed APK from the
+[GitHub Releases page](https://github.com/Rednaskelar/garmin-hud-link/releases/latest)
+(currently **v1.4.2**). Install it, then grant Notification access and Bluetooth/Nearby
 devices permission in the setup wizard. Android 13+ also needs notifications for the
 foreground status/Stop notification; precise location is optional and only used for GPS
 speed. Debug builds include extra developer tools and a mock-location permission that is

@@ -50,8 +50,6 @@ ETA clock, a 4 s idle keep-awake and a cat-themed MEOW/MRRR screen saver.
   mock-GPS drive, template renderer and cat-sound diagnostics behind About → Development
   mode in debug builds.
 
-<img src="docs/branding-concept.png" alt="HUD Link VFD Cat branding concept: dark-first VFD palette, cat-head arrow and cat-face icon" width="720">
-
 <p align="center">
   <img src="docs/screenshots/home.png" width="300" alt="HUD Link Home screen in English (HUD offline at the desk)">
   <img src="docs/screenshots/cat-corner.png" width="300" alt="Cat corner switches in English">

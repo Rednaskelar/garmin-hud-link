@@ -27,12 +27,21 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       # compileSdk 37.0 / build-tools 36.0.0 are what the project currently uses.
+      # GitHub's ubuntu-latest image already ships the Android SDK; use it directly
+      # (android-actions/setup-android@v3 failed in the first CI run).
       - name: Install Android platform and build-tools
-        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null || true
+            "$SDKMANAGER" "platforms;android-37.0" "build-tools;36.0.0"
+          else
+            echo "sdkmanager not found; relying on the preinstalled Android SDK"
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4

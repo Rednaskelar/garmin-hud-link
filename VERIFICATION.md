@@ -1,26 +1,46 @@
 # Verification
 
-Status for **HUD Link 1.4.2**. Field exports and device identifiers are private and are not
+Status for **HUD Link 1.4.3**. Field exports and device identifiers are private and are not
 in this repository; the numbers below are copied from the local verification runs.
 
 ## Build and automated checks
 
 | Check | Result |
 |---|---|
-| `testDebugUnitTest` | **110 / 110** passing (JVM) |
+| `testDebugUnitTest` | **112 / 112** passing (JVM) |
 | `lintDebug` | **0 errors**, 32 warnings, 1 hint (KTX suggestions, dependency-update notices, debug-only fields) |
 | `assembleDebug` | debug APK builds |
 | `assembleRelease` | signed release APK, 1,432,962 bytes, v2-signed, 16 KB-aligned |
 | Permissions | release has no `ACCESS_MOCK_LOCATION`; no `INTERNET` permission |
 | Localization | 168 string keys each in `values`, `values-pl`, `values-de` |
-| Manifest/package | `com.meow.garminhudlink`, version 1.4.2 (versionCode 15), minSdk 24, targetSdk 37 |
+| Manifest/package | `com.meow.garminhudlink`, version 1.4.3 (versionCode 16), minSdk 24, targetSdk 37 |
 | Build environment | Windows 11, JDK 25 (Gradle daemon toolchain), Android SDK platform 37.0 |
-| GitHub Actions | Android CI green on `92172cd` and `b72daa7`; Release APK workflow green on tag `v1.4.2`; [release v1.4.2](https://github.com/Rednaskelar/garmin-hud-link/releases/tag/v1.4.2) published with the signed APK (signature and version 1.4.2/15 re-verified after download) |
+| GitHub Actions | Android CI green on `92172cd`, `b72daa7` and the 1.4.2 release; Release APK workflow green on tags (see Releases) |
 
 The release APK was installed and launched on an Android 12 phone; Home and the status
 notification rendered normally. The app was force-stopped after the desk check. The HUD was
-**unreachable at the desk** during the 1.4.2 check, so the HUD-side items below remain
+**unreachable at the desk** during the 1.4.3 check, so the HUD-side items below remain
 pending; they are not claimed as hardware-verified.
+
+## 1.4.3 quiet Maps fix — field evidence
+
+The 2026-12-20 field export (a driving session with slow Maps updates) showed **41 gaps
+over 10 s** between navigation posts and **16 stale-cutoff clears**. The keep-alive treated
+10 s of silence as end-of-route, cleared the HUD and (Cat mode ON) started the cat cycle:
+
+| Gap | Last nav update | Next nav update | Clear / cat started |
+|---|---|---|---|
+| 24 s (red light) | 09:40:18 | 09:40:42 | clear 09:40:28, cat 09:40:31 |
+| 51 s (steady road speed) | 09:55:11 | 09:56:02 | clear 09:55:24, cat 09:55:27 |
+| 77.7 s (longest gap) | 09:42:58 | 09:44:16 | stale cutoff |
+
+Decoding was not slow: the notification simply stopped being re-posted. 1.4.3 checks
+`NotificationListenerService.activeNotifications` after 10 s of quiet; while the Maps
+navigation notification is still posted, the last state is held and the HUD keeps
+refreshing. A real removal still clears immediately; a notification that has disappeared
+(or a listener that is no longer bound) clears after the check. Covered by
+`NavNotificationFilterTest.trackedNotificationMatchesOnlyItsTrackedKey` and
+`untrackedNotificationMatchesAnyNavPackageInNavGroup`.
 
 ## 1.4.2 roundabout fix — offline icon replay
 
@@ -54,10 +74,12 @@ Covered by:
 
 - **Idle:** a field log showed the last navigation update with no removal reaching the app,
   after which the nav keep-alive re-sent the stale arrow/distance/time every 4 s (six
-  frames over 22 s). The app now applies a **10 s stale-nav cutoff**, treats
-  arrival/clear-only states as ended, and sends a **cleared-face refresh every 4 s** while
+  frames over 22 s). 1.4.0–1.4.2 applied a **10 s stale-nav cutoff**, treated
+  arrival/clear-only states as ended, and sent a **cleared-face refresh every 4 s** while
   connected, with no route and no MEOW/MRRR cycle. That keeps the HUD awake without stale
   maneuver data.
+  *(1.4.3: the 10 s cutoff now triggers a notification-liveness check instead of clearing;
+  see the quiet-Maps section above.)*
 - **Steady speed:** the same log showed GPS speed frames while speed was changing
   (5→3→1→0 km/h) and then none; the HUD clears the field after ~7 s. The foreground service
   now re-sends the current speed every 4 s while Speed from GPS is on and the HUD is
@@ -76,8 +98,10 @@ log):
       not fall back to “____”.
 - [ ] With speed ON and no navigation, a steady speed stays visible beyond 7 s (4 s
       refresh) and disappears only when speed is turned off.
-- [ ] Arrival / end-of-route clears the HUD; a missed notification removal clears it within
-      the 10 s stale cutoff.
+- [ ] Quiet Maps periods (red light / steady motorway speed) keep the last maneuver on the
+      HUD and do not start the cat cycle while the navigation notification is still posted.
+- [ ] Arrival / end-of-route clears the HUD; a missed notification removal clears it once
+      the notification is gone (10 s liveness check).
 - [ ] Test arrow clears itself after ~5 s.
 - [ ] Destination-approach flag renders correctly.
 - [ ] Cat cycle OFF stops word output while the master switch stays ON.

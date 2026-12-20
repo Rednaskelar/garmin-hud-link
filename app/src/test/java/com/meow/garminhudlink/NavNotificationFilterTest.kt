@@ -222,4 +222,23 @@ class NavNotificationFilterTest {
         assertFalse(NavNotificationFilter.isNavGroup(NON_NAV_GROUP))
         assertFalse(NavNotificationFilter.isNavGroup(null))
     }
+
+    // ---- liveness check (quiet Maps at red lights / motorway) -------------------
+
+    @Test
+    fun trackedNotificationMatchesOnlyItsTrackedKey() {
+        assertTrue(NavNotificationFilter.isTrackedNavNotification(NAV_KEY, MAPS, NAV_GROUP, NAV_KEY))
+        assertFalse(NavNotificationFilter.isTrackedNavNotification(NAV_KEY, MAPS, NAV_GROUP, NON_NAV_KEY))
+        assertFalse(NavNotificationFilter.isTrackedNavNotification(NAV_KEY, OTHER_PKG, NAV_GROUP, NAV_KEY))
+        assertFalse(NavNotificationFilter.isTrackedNavNotification(NAV_KEY, null, NAV_GROUP, NAV_KEY))
+    }
+
+    @Test
+    fun untrackedNotificationMatchesAnyNavPackageInNavGroup() {
+        assertTrue(NavNotificationFilter.isTrackedNavNotification(null, MAPS, NAV_GROUP, NAV_KEY))
+        assertTrue(NavNotificationFilter.isTrackedNavNotification(null, MAPS_GO, NAV_GROUP, NAV_KEY))
+        assertFalse(NavNotificationFilter.isTrackedNavNotification(null, MAPS, NON_NAV_GROUP, NON_NAV_KEY))
+        assertFalse(NavNotificationFilter.isTrackedNavNotification(null, OTHER_PKG, NAV_GROUP, NAV_KEY))
+        assertFalse(NavNotificationFilter.isTrackedNavNotification(null, null, null, null))
+    }
 }

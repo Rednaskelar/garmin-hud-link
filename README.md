@@ -16,7 +16,7 @@ ETA clock, a 4 s idle keep-awake and a cat-themed MEOW/MRRR screen saver.
 > Google. “Garmin”, “Garmin HUD”, “HUD+”, “Google Maps” and “Maps GO” are trademarks of
 > their respective owners.
 
-**Current release: 1.4.2** — see [CHANGELOG.md](CHANGELOG.md) and
+**Current release: 1.4.3** — see [CHANGELOG.md](CHANGELOG.md) and
 [VERIFICATION.md](VERIFICATION.md).
 
 ## What it does
@@ -32,8 +32,10 @@ ETA clock, a 4 s idle keep-awake and a cat-themed MEOW/MRRR screen saver.
   service. It is re-sent every 4 s while steady so the HUD's ~7 s timeout cannot blank it.
 - **Idle keep-awake** — with Cat mode OFF (or the MEOW/MRRR cycle OFF) and no route live,
   the app sends a cleared face every 4 s so the HUD does not fall into its “____” idle
-  screen. No stale maneuver is re-sent; a 10 s stale-nav cutoff ends a route whose removal
-  was missed.
+  screen. No stale maneuver is re-sent. A live route is held through quiet Maps periods
+  (red lights, steady motorway speed) while the navigation notification is still posted;
+  it ends when the notification is removed or no longer present (with a 10 s grace check
+  for a missed removal).
 - **Cat mode (master switch)** — OFF = plain HUD: no MEOW/MRRR, no greeting, no 9:99 clock
   and no connect meow. ON enables the Cat corner switches: MEOW/MRRR cycle (pauses during
   navigation, resumes after), optional fake 9:99 clock, nav-start greeting, connect meow,
@@ -73,7 +75,7 @@ ETA clock, a 4 s idle keep-awake and a cat-themed MEOW/MRRR screen saver.
 
 Download the latest signed APK from the
 [GitHub Releases page](https://github.com/Rednaskelar/garmin-hud-link/releases/latest)
-(currently **v1.4.2**). Install it, then grant Notification access and Bluetooth/Nearby
+(currently **v1.4.3**). Install it, then grant Notification access and Bluetooth/Nearby
 devices permission in the setup wizard. Android 13+ also needs notifications for the
 foreground status/Stop notification; precise location is optional and only used for GPS
 speed. Debug builds include extra developer tools and a mock-location permission that is
@@ -213,10 +215,10 @@ No screen capture, accessibility scraping or network access is used.
   local and is not redistributed.
 - **Mock GPS** support is debug-only and best-effort on OEMs that require selecting the
   mock-location app in Developer options.
-- **Hardware checks** — the latest roundabout/idle/speed fixes were validated by unit tests
-  and offline icon replay; real-HUD verification is tracked in
+- **Hardware checks** — the roundabout, idle, speed and quiet-Maps fixes were validated by
+  unit tests and field-log analysis; real-HUD verification is tracked in
   [VERIFICATION.md](VERIFICATION.md). The HUD checks in that file are pending as of
-  release 1.4.2.
+  release 1.4.3.
 
 ## Testing & verification
 
@@ -226,13 +228,13 @@ No screen capture, accessibility scraping or network access is used.
 .\gradlew.bat --no-daemon assembleDebug assembleRelease --console=plain
 ```
 
-- **110 JVM tests** cover HUD framing/commands (golden bytes), `NavParser`, wording tables,
-  icon matching, the notification filter and retention caps.
+- **112 JVM tests** cover HUD framing/commands (golden bytes), `NavParser`, wording tables,
+  icon matching, the notification filter/liveness rules and retention caps.
 - **0 lint errors** (32 warnings, 1 hint at the time of writing; mostly KTX suggestions,
   dependency update notices and debug-only fields).
-- The offline icon replay for the 1.4.2 roundabout fix and the pending real-HUD checks are
-  summarized in [VERIFICATION.md](VERIFICATION.md). Field exports are private and not
-  committed.
+- The offline icon replay, the 1.4.3 quiet-Maps field evidence and the pending real-HUD
+  checks are summarized in [VERIFICATION.md](VERIFICATION.md). Field exports are private
+  and not committed.
 
 ## Repository layout
 

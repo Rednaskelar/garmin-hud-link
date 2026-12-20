@@ -36,8 +36,8 @@ android {
         applicationId = "com.meow.garminhudlink"
         minSdk = 24
         targetSdk = 37
-        versionCode = 15
-        versionName = "1.4.2"
+        versionCode = 16
+        versionName = "1.4.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

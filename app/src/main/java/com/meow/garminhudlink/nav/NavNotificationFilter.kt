@@ -48,6 +48,26 @@ object NavNotificationFilter {
     fun isNavGroup(group: String?): Boolean = group == NAV_GROUP
 
     /**
+     * True when one of the system's currently-active notifications is the navigation
+     * notification we are tracking. Used to tell “Maps is quiet at a red light / on the
+     * motorway” from “navigation really ended” without any short silence timeout.
+     *
+     * With a tracked key only that exact notification counts; after a process restart
+     * (no remembered key) any active notification from a nav package in [NAV_GROUP]
+     * counts. Pure so the listener's liveness check is JVM-testable.
+     */
+    fun isTrackedNavNotification(
+        activeKey: String?,
+        pkg: String?,
+        group: String?,
+        key: String?,
+    ): Boolean = if (activeKey != null) {
+        isNavPackage(pkg) && key == activeKey
+    } else {
+        isNavPackage(pkg) && isNavGroup(group)
+    }
+
+    /**
      * Classify one post or removal.
      *
      * Posts: only a known Maps package with [NAV_GROUP] counts; it becomes the active key.

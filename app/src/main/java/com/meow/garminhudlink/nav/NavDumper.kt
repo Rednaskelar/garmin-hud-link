@@ -79,6 +79,11 @@ class NavDumper : NotificationListenerService() {
     @Volatile
     private var activeNavKey: String? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        currentInstance = this
+    }
+
     override fun onListenerConnected() {
         connectedFlag = true
         // Maps-update watcher: re-render the maneuver_* template family from the
@@ -88,6 +93,10 @@ class NavDumper : NotificationListenerService() {
         submit("listenerConnected") {
             TemplateBank.refreshIfStale(applicationContext)
         }
+    }
+
+    override fun onListenerDisconnected() {
+        connectedFlag = false
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -142,6 +151,8 @@ class NavDumper : NotificationListenerService() {
 
     override fun onDestroy() {
         // Drop queued captures and stop the worker; a later bind gets a fresh instance.
+        if (currentInstance === this) currentInstance = null
+        connectedFlag = false
         worker.shutdownNow()
         super.onDestroy()
     }
@@ -446,6 +457,10 @@ class NavDumper : NotificationListenerService() {
         var connectedFlag: Boolean = false
             private set
 
+        /** The currently bound listener instance (for the liveness check). */
+        @Volatile
+        private var currentInstance: NavDumper? = null
+
         /** True when the user granted notification access to this app's listener. */
         fun isEnabled(context: Context): Boolean {
             val flat = Settings.Secure.getString(
@@ -453,6 +468,35 @@ class NavDumper : NotificationListenerService() {
                 "enabled_notification_listeners",
             ) ?: return false
             return flat.contains(context.packageName + "/" + NavDumper::class.java.name)
+        }
+
+        /**
+         * Is the Maps navigation notification we are tracking still posted?
+         *
+         * The HUD's keep-alive uses this before treating silence as end-of-route: Maps can
+         * stay quiet for 20–80 s at a red light or at a steady motorway speed while the
+         * navigation notification remains active (2026-12-20 field log). Only a missing
+         * notification (or a real removal) ends the route. If the listener is not bound
+         * we return false (no nav source can update us); a transient binder/read error
+         * returns true so it never wipes a live route by itself.
+         */
+        fun isNavNotificationActive(): Boolean {
+            if (!connectedFlag) return false
+            val instance = currentInstance ?: return false
+            return try {
+                val current = instance.activeNotifications ?: return true
+                val tracked = instance.activeNavKey
+                current.any { sbn ->
+                    NavNotificationFilter.isTrackedNavNotification(
+                        activeKey = tracked,
+                        pkg = sbn.packageName,
+                        group = sbn.notification?.group,
+                        key = sbn.key,
+                    )
+                }
+            } catch (_: Throwable) {
+                true
+            }
         }
 
         /**

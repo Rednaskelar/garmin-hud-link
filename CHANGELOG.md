@@ -3,6 +3,27 @@
 All notable changes to HUD Link. Field exports, device identifiers and route details are
 kept private; entries below describe the behaviour changes only.
 
+## 1.4.3 — 2026-12-20
+
+- **Fixed navigation being dropped when Maps is quiet — red lights and steady motorway
+  speed.** 1.4.0–1.4.2 treated **10 s without a navigation update** as end-of-route: the
+  keep-alive cleared the HUD and (with Cat mode on) started the MEOW/MRRR cycle. The
+  2026-12-20 field export shows why that was wrong: **41 gaps over 10 s** between Maps
+  posts, with **16 stale-cutoff clears**; Maps simply does not re-post while stationary or
+  at a steady speed. Examples: last update `09:40:18`, next `09:40:42` (24 s gap) — clear
+  at `09:40:28`; last update `09:55:11`, next `09:56:02` (51 s gap) — clear at `09:55:24`;
+  gaps up to 77.7 s. Decoding was not slow; the notification was quiet.
+- **Fix:** after 10 s of quiet, the keep-alive now asks the notification listener whether
+  the Maps navigation notification is **still active**. If it is, the last valid state is
+  held and the HUD keeps refreshing (no clear, no cat). The route ends only when the
+  notification is actually gone/unbound, or on a real removal/arrival — the original
+  2026-12-17 stale-keep-alive case stays fixed. New pure
+  `NavNotificationFilter.isTrackedNavNotification` + listener liveness check; 2 new tests
+  → **112 tests**.
+- **Unchanged:** 4 s cleared-face idle refresh when no route is live, 4 s steady-speed
+  refresh, 10 s before checking notification liveness (not a route timeout anymore).
+- Version 1.4.3 (versionCode 16).
+
 ## 1.4.2 — 2026-12-17
 
 - **Roundabout icons now match: the semi-transparent ring was being dropped.** Several

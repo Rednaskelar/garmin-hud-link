@@ -16,6 +16,7 @@ import com.meow.garminhudlink.hud.HudProfile
 import com.meow.garminhudlink.hud.HudUnits
 import com.meow.garminhudlink.nav.NavParser
 import com.meow.garminhudlink.nav.ManeuverKind
+import com.meow.garminhudlink.nav.NavDumper
 import com.meow.garminhudlink.nav.NavState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -140,6 +141,8 @@ object HudLink {
     /** Timestamp of the last nav state from NavDumper (even an identical re-post). */
     @Volatile
     private var lastNavAt = 0L
+    @Volatile
+    private var staleHoldLogged = false
 
     /** Live GPS speed (km/h) — owned by HudService, surfaced to the UI. */
     val speedKmh = MutableStateFlow<Int?>(null)
@@ -170,8 +173,10 @@ object HudLink {
     /** Idle (no nav, no cat words) blank refresh: keeps the HUD out of its "____" idle
      *  screen without showing stale nav or cat content (user report 2026-12-17). */
     private const val IDLE_KEEPALIVE_MS = 4_000L
-    /** If Maps stops posting nav updates for this long (e.g. removal not delivered),
-     *  treat the route as ended instead of pushing stale fields every 4 s forever. */
+    /** If Maps stops posting nav updates for this long, check whether the navigation
+     *  notification is still active. Quiet Maps at a red light or on a motorway is NOT
+     *  end-of-route; only a notification that is actually gone ends the route. The grace
+     *  period avoids a binder/notification race right after the last update. */
     private const val NAV_STALE_MS = 10_000L
     private const val STAGGER_MS = 120L
     /** How long the Setup/onboarding test arrow stays up before an explicit clear. */
@@ -416,7 +421,13 @@ object HudLink {
             onNavState(null)
             return
         }
-        if (s == null) lastNavAt = 0L else lastNavAt = System.currentTimeMillis()
+        if (s == null) {
+            lastNavAt = 0L
+            staleHoldLogged = false
+        } else {
+            lastNavAt = System.currentTimeMillis()
+            staleHoldLogged = false
+        }
         if (s == null && last == null) {
             navActive.value = false
             navSummary.value = ""
@@ -584,12 +595,23 @@ object HudLink {
                     // A fresh nav update may have landed while we were deciding; never
                     // clear the new route.
                     if (lastNavAt != seenNavAt) continue
-                    // Maps stopped updating and no removal reached us (field log 2026-12-17:
-                    // keepalive kept re-sending the last 50 m every 4 s after the drive).
-                    // Treat it as ended so a cat-off idle HUD is left blank.
-                    Log.i(TAG, "nav updates stale ${NAV_STALE_MS}ms — treating as ended")
-                    onNavState(null)
-                    break
+                    if (NavDumper.isNavNotificationActive()) {
+                        // Maps is still showing the navigation notification, it just has
+                        // not re-posted: red light / steady motorway speed can leave
+                        // 20–80 s gaps. Hold the last valid state and keep refreshing the
+                        // HUD instead of dropping into cat/idle (2026-12-20 field report).
+                        if (!staleHoldLogged) {
+                            Log.i(TAG, "nav updates quiet >${NAV_STALE_MS}ms — notification still active, holding last state")
+                            staleHoldLogged = true
+                        }
+                    } else {
+                        // Notification is gone and no removal reached us. Clear the HUD;
+                        // cat/idle resumes only through the normal end-of-nav path.
+                        if (lastNavAt != seenNavAt) continue
+                        Log.i(TAG, "nav updates stale ${NAV_STALE_MS}ms and notification gone — treating as ended")
+                        onNavState(null)
+                        break
+                    }
                 }
                 push(current)
             }

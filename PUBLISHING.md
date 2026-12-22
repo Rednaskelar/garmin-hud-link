@@ -74,8 +74,8 @@ unsigned release build on every push/PR. Fix anything red before tagging.
 ## 5. Tag the release
 
 ```powershell
-git tag -a v1.4.3 -m "HUD Link 1.4.3"
-git push origin v1.4.3
+git tag -a v1.4.4 -m "HUD Link 1.4.4"
+git push origin v1.4.4
 ```
 
 The `Release APK` workflow decodes the keystore, runs tests, builds and verifies the signed
@@ -84,8 +84,8 @@ auto-generated notes. If the workflow fails before any release exists, the tag c
 deleted and re-pushed after the fix:
 
 ```powershell
-git push origin :refs/tags/v1.4.3
-git tag -d v1.4.3
+git push origin :refs/tags/v1.4.4
+git tag -d v1.4.4
 ```
 
 ## 6. After publishing

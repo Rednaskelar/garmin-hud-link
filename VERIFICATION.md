@@ -1,26 +1,54 @@
 # Verification
 
-Status for **HUD Link 1.4.3**. Field exports and device identifiers are private and are not
+Status for **HUD Link 1.4.4**. Field exports and device identifiers are private and are not
 in this repository; the numbers below are copied from the local verification runs.
 
 ## Build and automated checks
 
 | Check | Result |
 |---|---|
-| `testDebugUnitTest` | **112 / 112** passing (JVM) |
-| `lintDebug` | **0 errors**, 32 warnings, 1 hint (KTX suggestions, dependency-update notices, debug-only fields) |
+| `testDebugUnitTest` | **113 / 113** passing (JVM) |
+| `lintDebug` | **0 errors**, 33 warnings, 1 hint (KTX suggestions, dependency-update notices, debug-only fields) |
 | `assembleDebug` | debug APK builds |
-| `assembleRelease` | signed release APK, 1,432,962 bytes, v2-signed, 16 KB-aligned |
+| `assembleRelease` | signed release APK, 1,432,958 bytes, v2-signed, 16 KB-aligned |
 | Permissions | release has no `ACCESS_MOCK_LOCATION`; no `INTERNET` permission |
 | Localization | 168 string keys each in `values`, `values-pl`, `values-de` |
-| Manifest/package | `com.meow.garminhudlink`, version 1.4.3 (versionCode 16), minSdk 24, targetSdk 37 |
+| Manifest/package | `com.meow.garminhudlink`, version 1.4.4 (versionCode 17), minSdk 24, targetSdk 37 |
 | Build environment | Windows 11, JDK 25 (Gradle daemon toolchain), Android SDK platform 37.0 |
 | GitHub Actions | Android CI green on `92172cd`, `b72daa7` and the 1.4.2 release; Release APK workflow green on tags (see Releases) |
 
-The release APK was installed and launched on an Android 12 phone; Home and the status
-notification rendered normally. The app was force-stopped after the desk check. The HUD was
-**unreachable at the desk** during the 1.4.3 check, so the HUD-side items below remain
-pending; they are not claimed as hardware-verified.
+The 1.4.2/1.4.3 release APKs were installed and launched on an Android 12 phone; Home and
+the status notification rendered normally and the app was force-stopped after each desk
+check. During the 1.4.4 check **no phone was connected over adb**, so 1.4.4 was not
+installed on hardware; the HUD was also unreachable at the desk. The HUD-side items below
+remain pending and are not claimed as hardware-verified.
+
+## 1.4.4 roundabout cw/ccw fix — field evidence
+
+The 2026-12-22 field export showed left exits rendered clockwise (“English way”). The
+captured normal-left roundabout icon (`icon_1797947256707_1.png`) scored:
+
+| Match | Binary IoU | Soft cosine |
+|---|---|---|
+| `maneuver_roundabout_enter_and_exit_cw_normal_left` | **0.918** | 0.93 |
+| `maneuver_roundabout_enter_and_exit_ccw_normal_left` | 0.911 | **0.99** |
+
+The binary mask cannot see the gray/semi-transparent arc that carries circulation, so it
+picked cw by 0.007 and the HUD received `01 04 40 40` (clockwise) at 14:47:36 instead of
+`01 08 40 40`. Slight-left exits already matched ccw (`01 08 20 20`) because their binary
+margin was larger (0.938 vs 0.865); right exits also matched ccw (`01 08 08 08`). Sharp-left
+uses the same cw/ccw siblings and the same soft ranking, so it is covered by the fix rather
+than by a separate rule.
+
+`IconMatcher` now stores soft ink weights (alpha for transparent captures, darkness for
+rendered templates), and re-ranks roundabout candidates by soft cosine when the binary
+winner is a roundabout. Replaying the real icon through the Kotlin matcher selects
+`maneuver_roundabout_enter_and_exit_ccw_normal_left`; a genuinely clockwise capture still
+selects cw. Covered by:
+
+- `IconMatcherTest.soft weights pick correct roundabout circulation over binary winner`
+- `IconMatcherTest.semi-transparent roundabout ring is included in ink mask` (also asserts
+  ring ~0.5 / arrow ~1.0 soft weights)
 
 ## 1.4.3 quiet Maps fix — field evidence
 
@@ -94,6 +122,8 @@ log):
 
 - [ ] Roundabout icons display as rings at roundabout exits (`01 08 04 04` / matching
       left-exit frames) and plain turns stay plain (`01 01 00 40` / `04`).
+- [ ] Left roundabout exits (normal and sharp) render counter-clockwise
+      (`01 08 40 40` / `01 08 80 80`), not clockwise (`01 04 ...`).
 - [ ] With Cat mode OFF and no navigation, clear frames are sent every 4 s and the HUD does
       not fall back to “____”.
 - [ ] With speed ON and no navigation, a steady speed stays visible beyond 7 s (4 s

@@ -25,6 +25,11 @@ import java.io.File
  * Validated offline against the 2026-12-14 corpus (tools/icon_match_proto.py):
  * correct families score ≥ 0.93, the nearest wrong family ≤ 0.57.
  *
+ * Roundabout cw/ccw siblings are ~94% identical as binary masks; their circulation is
+ * carried by the gray/semi-transparent arc. Soft ink weights (kept alongside the binary
+ * mask) re-rank roundabout candidates by cosine so left exits no longer flip to the
+ * clockwise glyph (2026-12-22 field report).
+ *
  * Pure pixel core — unit-testable on the JVM; [TemplateBank] feeds it the templates
  * rendered on-device from the installed Maps package (no artwork is bundled in the APK),
  * and NavDumper feeds it live notification bitmaps.
@@ -41,11 +46,27 @@ object IconMatcher {
      */
     private const val INK_ALPHA = 48
 
-    /** One template: family name + pre-downscaled ink mask ([GRID]×[GRID], row-major). */
-    data class Template(val name: String, val mask: IntArray)
+    /**
+     * One template: family name + pre-downscaled ink mask ([GRID]×[GRID], row-major).
+     * [weights] is the same grid as soft ink strength (0 = background, 1 = full ink);
+     * it distinguishes the gray/semi-transparent roundabout arc from the dark arc.
+     */
+    data class Template(
+        val name: String,
+        val mask: IntArray,
+        val weights: FloatArray? = null,
+    )
 
-    /** Cropped ink mask with its dimensions; null when the image has no ink at all. */
-    data class Mask(val w: Int, val h: Int, val data: IntArray)
+    /**
+     * Cropped ink mask with its dimensions. [weights] (same dimensions) holds the soft
+     * ink strength; null only for synthetic masks built without one.
+     */
+    data class Mask(
+        val w: Int,
+        val h: Int,
+        val data: IntArray,
+        val weights: FloatArray? = null,
+    )
 
     private fun alpha(p: Int): Int = (p ushr 24) and 0xFF
     private fun lum(p: Int): Double =
@@ -60,8 +81,8 @@ object IconMatcher {
         if (w <= 0 || h <= 0 || pixels.size < w * h) return null
         val corners = intArrayOf(0, w - 1, (h - 1) * w, h * w - 1)
         val opaque = corners.all { alpha(pixels[it]) > 128 }
+        val cornerLum = corners.sumOf { lum(pixels[it]) } / 4.0
         val brightInk = if (opaque) {
-            val cornerLum = corners.sumOf { lum(pixels[it]) } / 4.0
             cornerLum <= 128
         } else {
             // Transparent corners carry no background to read polarity from, and
@@ -81,11 +102,24 @@ object IconMatcher {
             sum / n > 128
         }
         val mask = IntArray(w * h)
+        val weights = FloatArray(w * h)
         for (i in pixels.indices) {
             val p = pixels[i]
             mask[i] = when {
                 brightInk -> if (alpha(p) > INK_ALPHA && lum(p) > 128) 1 else 0
                 else -> if (alpha(p) > INK_ALPHA && lum(p) <= 128) 1 else 0
+            }
+            // Soft ink strength: 1 = solid ink, 0 = background. Captured transparent
+            // icons carry the ring at alpha 127 and the arrow at 255; rendered templates
+            // carry a gray arc vs black ink. Keeping that intensity (rather than only
+            // the binary mask) is what separates clockwise from counter-clockwise
+            // roundabout siblings.
+            weights[i] = when {
+                !opaque -> alpha(p) / 255f
+                brightInk -> ((lum(p) - cornerLum) / maxOf(1.0, 255.0 - cornerLum))
+                    .coerceIn(0.0, 1.0).toFloat()
+                else -> ((cornerLum - lum(p)) / maxOf(1.0, cornerLum))
+                    .coerceIn(0.0, 1.0).toFloat()
             }
         }
         var y0 = h; var y1 = -1; var x0 = w; var x1 = -1
@@ -102,10 +136,15 @@ object IconMatcher {
         if (y1 < 0) return null
         val cw = x1 - x0 + 1
         val out = IntArray(cw * (y1 - y0 + 1))
+        val outWeights = FloatArray(cw * (y1 - y0 + 1))
         for (y in y0..y1) {
-            for (x in x0..x1) out[(y - y0) * cw + (x - x0)] = mask[y * w + x]
+            for (x in x0..x1) {
+                val dst = (y - y0) * cw + (x - x0)
+                out[dst] = mask[y * w + x]
+                outWeights[dst] = weights[y * w + x]
+            }
         }
-        return Mask(cw, y1 - y0 + 1, out)
+        return Mask(cw, y1 - y0 + 1, out, outWeights)
     }
 
     /** Area-average downscale of [m] to n×n, binarised at 0.5. Row-major IntArray(n*n). */
@@ -138,6 +177,43 @@ object IconMatcher {
             if (x == 1 || y == 1) union++
         }
         return if (union == 0) 0.0 else inter.toDouble() / union
+    }
+
+    /**
+     * Area-average downscale of the soft ink weights to n×n (0..1). Null when the mask
+     * has no weights. Uses the same pixel blocks as [downscale].
+     */
+    fun downscaleSoft(m: Mask, n: Int): FloatArray? {
+        val src = m.weights ?: return null
+        val out = FloatArray(n * n)
+        for (j in 0 until n) {
+            val sy0 = (j * m.h) / n
+            val sy1 = maxOf(sy0 + 1, ((j + 1) * m.h) / n)
+            for (i in 0 until n) {
+                val sx0 = (i * m.w) / n
+                val sx1 = maxOf(sx0 + 1, ((i + 1) * m.w) / n)
+                var sum = 0.0
+                for (y in sy0 until sy1) {
+                    for (x in sx0 until sx1) sum += src[y * m.w + x]
+                }
+                out[j * n + i] = (sum / ((sy1 - sy0) * (sx1 - sx0))).toFloat()
+            }
+        }
+        return out
+    }
+
+    /** Cosine similarity of two equal-length soft ink arrays (0 when either is empty). */
+    private fun cosine(a: FloatArray, b: FloatArray): Double {
+        if (a.size != b.size) return 0.0
+        var dot = 0.0
+        var sa = 0.0
+        var sb = 0.0
+        for (i in a.indices) {
+            dot += a[i] * b[i]
+            sa += a[i] * a[i]
+            sb += b[i] * b[i]
+        }
+        return if (sa == 0.0 || sb == 0.0) 0.0 else dot / kotlin.math.sqrt(sa * sb)
     }
 
     /**
@@ -188,6 +264,32 @@ object IconMatcher {
         val scored = templates.map { it.name to iou(grid, it.mask) }
         val bestScore = scored.maxOf { it.second }
         val top = scored.filter { it.second == bestScore }
+
+        // Roundabout cw/ccw siblings are ~94% identical as binary masks; the actual
+        // circulation lives in the gray/semi-transparent arc. When the binary winner is
+        // a roundabout, rerank the roundabout family above threshold by soft cosine.
+        // The returned score stays the binary IoU of the chosen template, so the
+        // threshold and diagnostics keep their meaning.
+        val soft = m.weights?.let { downscaleSoft(m, GRID) }
+        if (soft != null && top.any { it.first.contains("roundabout") }) {
+            val roundabouts = templates
+                .filter { t -> t.name.contains("roundabout") && t.weights?.size == GRID * GRID }
+                .map { t ->
+                    val binary = iou(grid, t.mask)
+                    Triple(t, binary, cosine(soft, t.weights!!))
+                }
+                .filter { it.second >= MIN_IOU }
+            if (roundabouts.size >= 2) {
+                val bestSoft = roundabouts.maxOf { it.third }
+                val chosen = roundabouts.filter { it.third == bestSoft }.maxWithOrNull(
+                    compareBy<Triple<Template, Double, Double>> { it.third }
+                        .thenComparing { it.first.name.count { c -> c == '_' } }
+                        .thenComparing { it.first.name },
+                ) ?: return null
+                return chosen.first.name to chosen.second
+            }
+        }
+
         resolveIdenticalMergeTie(top)?.let { return it }
         return top.maxWithOrNull(
             compareBy<Pair<String, Double>> { it.second }
@@ -396,6 +498,10 @@ object TemplateBank {
             val px = IntArray(bmp.width * bmp.height)
             bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
             val m = IconMatcher.maskOf(px, bmp.width, bmp.height) ?: return@runCatching null
-            IconMatcher.Template(name, IconMatcher.downscale(m, IconMatcher.GRID))
+            IconMatcher.Template(
+                name,
+                IconMatcher.downscale(m, IconMatcher.GRID),
+                IconMatcher.downscaleSoft(m, IconMatcher.GRID),
+            )
         }.getOrNull()
 }

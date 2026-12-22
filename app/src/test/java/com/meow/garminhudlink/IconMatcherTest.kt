@@ -50,6 +50,47 @@ class IconMatcherTest {
         assertEquals(6, m.w)
         assertEquals(6, m.h)
         assertEquals(36, m.data.count { it == 1 })
+        // Soft weights keep the intensity: ring ~0.5, arrow ~1.0.
+        val soft = m.weights!!
+        assertEquals(36, soft.size)
+        assertTrue(soft.any { it in 0.45f..0.55f })
+        assertTrue(soft.any { it > 0.95f })
+    }
+
+    @Test
+    fun `soft weights pick correct roundabout circulation over binary winner`() {
+        // Real 2026-12-22 field scores: the captured left-exit icon was 0.918 cw vs
+        // 0.911 ccw on binary IoU (wrong), but 0.99 ccw vs 0.93 cw on soft cosine.
+        val n = IconMatcher.GRID
+        val data = IntArray(n * n) { if (it / n < n / 2) 1 else 0 }
+        val ccwArc = FloatArray(n * n) { if (it / n < n / 2) 1f else 0.35f }
+        val cwArc = FloatArray(n * n) { if (it / n < n / 2) 0.35f else 1f }
+        // ccw's binary mask differs slightly, so cw is the binary winner.
+        val ccwMask = data.copyOf().also { a -> for (i in 0 until 16) a[i] = 0 }
+        val cw = IconMatcher.Template(
+            "maneuver_roundabout_enter_and_exit_cw_normal_left", data.copyOf(), cwArc,
+        )
+        val ccw = IconMatcher.Template(
+            "maneuver_roundabout_enter_and_exit_ccw_normal_left", ccwMask, ccwArc.copyOf(),
+        )
+        val captured = IconMatcher.Mask(n, n, data, ccwArc.copyOf())
+        val hit = IconMatcher.bestMatch(captured, listOf(cw, ccw))
+        assertEquals("maneuver_roundabout_enter_and_exit_ccw_normal_left", hit?.first)
+        assertTrue(hit!!.second < 1.0) // binary IoU of the ccw template
+
+        // A genuinely clockwise capture (soft arc matching cw) still picks cw.
+        val cwCapture = IconMatcher.Mask(n, n, data, cwArc.copyOf())
+        assertEquals(
+            "maneuver_roundabout_enter_and_exit_cw_normal_left",
+            IconMatcher.bestMatch(cwCapture, listOf(cw, ccw))?.first,
+        )
+
+        // Without weights (old/test templates) there is no rerank: cw stays binary-best.
+        val plain = IconMatcher.Mask(n, n, data, null)
+        assertEquals(
+            "maneuver_roundabout_enter_and_exit_cw_normal_left",
+            IconMatcher.bestMatch(plain, listOf(cw, ccw))?.first,
+        )
     }
 
     @Test

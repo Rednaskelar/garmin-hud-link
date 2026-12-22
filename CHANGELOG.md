@@ -3,6 +3,30 @@
 All notable changes to HUD Link. Field exports, device identifiers and route details are
 kept private; entries below describe the behaviour changes only.
 
+## 1.4.4 — 2026-12-22
+
+- **Fixed left roundabout exits showing clockwise (“English way”) instead of
+  counter-clockwise.** The 2026-12-22 field export shows the normal-left exit matched
+  `maneuver_roundabout_enter_and_exit_cw_normal_left` by **0.918 vs 0.911** binary IoU,
+  producing `01 04 40 40` (`LEFT_ROUNDABOUT`, clockwise) instead of `01 08 40 40`
+  (`RIGHT_ROUNDABOUT`, CCW). Slight-left and right exits already matched ccw
+  (`01 08 20 20` / `01 08 08 08`) because their margins were larger.
+- **Cause:** cw/ccw sibling glyphs are ~94% identical as binary masks; the circulation is
+  encoded in the **gray/semi-transparent arc**. `IconMatcher` binarised the icon and lost
+  that distinction. On the same capture, soft (intensity) cosine scores were **ccw 0.99 vs
+  cw 0.93**.
+- **Fix:** `maskOf` now keeps soft ink weights (alpha for transparent captures; darkness
+  for rendered templates), `TemplateBank` stores them, and when the binary winner is a
+  roundabout the roundabout family is re-ranked by soft cosine. The returned score and
+  threshold remain binary IoU. No right-hand-traffic assumption is hardcoded: a genuinely
+  clockwise capture still wins cw; both cw and ccw left/sharp/slight siblings are
+  distinguished. Replayed the real captured icon through the Kotlin matcher: it now picks
+  `maneuver_roundabout_enter_and_exit_ccw_normal_left`; sharp-left uses the same soft
+  ranking.
+- Tests: soft-weight assertions on the semi-transparent ring + synthetic cw/ccw rerank
+  (captured ccw, real cw, and no-weight fallback) → **113 tests**.
+- Version 1.4.4 (versionCode 17).
+
 ## 1.4.3 — 2026-12-20
 
 - **Fixed navigation being dropped when Maps is quiet — red lights and steady motorway

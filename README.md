@@ -16,7 +16,7 @@ ETA clock, a 4 s idle keep-awake and a cat-themed MEOW/MRRR screen saver.
 > Google. “Garmin”, “Garmin HUD”, “HUD+”, “Google Maps” and “Maps GO” are trademarks of
 > their respective owners.
 
-**Current release: 1.4.4** — see [CHANGELOG.md](CHANGELOG.md) and
+**Current release: 1.4.5** — see [CHANGELOG.md](CHANGELOG.md) and
 [VERIFICATION.md](VERIFICATION.md).
 
 ## What it does
@@ -75,7 +75,7 @@ ETA clock, a 4 s idle keep-awake and a cat-themed MEOW/MRRR screen saver.
 
 Download the latest signed APK from the
 [GitHub Releases page](https://github.com/Rednaskelar/garmin-hud-link/releases/latest)
-(currently **v1.4.4**). Install it, then grant Notification access and Bluetooth/Nearby
+(currently **v1.4.5**). Install it, then grant Notification access and Bluetooth/Nearby
 devices permission in the setup wizard. Android 13+ also needs notifications for the
 foreground status/Stop notification; precise location is optional and only used for GPS
 speed. Debug builds include extra developer tools and a mock-location permission that is
@@ -209,9 +209,12 @@ No screen capture, accessibility scraping or network access is used.
 - **Roundabouts** use Maps' own roundabout icon (`maneuver_roundabout_*`). 1.4.2 fixed the
   matcher dropping the semi-transparent ring (alpha 127); 1.4.4 keeps the ring's **soft
   intensity** so clockwise and counter-clockwise siblings are separated (left exits had
-  matched the cw glyph by 0.007 binary IoU and rendered the “English way”). If Maps ever
-  sends only a plain turn arrow, the HUD shows a plain turn arrow. There is no street-name
-  heuristic.
+  matched the cw glyph by 0.007 binary IoU and rendered the “English way”); 1.4.5 makes
+  side-agnostic roundabout-exit glyphs inherit the approach direction (straight/slight-left
+  exits no longer render as full left). If Maps ever sends only a plain turn arrow, the HUD
+  shows a plain turn arrow. There is no street-name heuristic.
+- **Merge glyphs** (`maneuver_merge`) are Y-shaped and Maps' merge/left/right templates are
+  byte-identical, so the HUD shows a straight arrow rather than guessing a side.
 - **Cat audio** is CC0, not MIT — see [NOTICE.md](NOTICE.md) and
   [docs/CAT_SOUNDS.md](docs/CAT_SOUNDS.md). The app ships the converted MP3s in
   `app/src/main/assets/cat-sounds/`; the raw `KittyCatMeowMeow` WAV/Unity pack stays
@@ -221,7 +224,7 @@ No screen capture, accessibility scraping or network access is used.
 - **Hardware checks** — the roundabout, idle, speed and quiet-Maps fixes were validated by
   unit tests and field-log analysis; real-HUD verification is tracked in
   [VERIFICATION.md](VERIFICATION.md). The HUD checks in that file are pending as of
-  release 1.4.4.
+  release 1.4.5.
 
 ## Testing & verification
 
@@ -231,7 +234,7 @@ No screen capture, accessibility scraping or network access is used.
 .\gradlew.bat --no-daemon assembleDebug assembleRelease --console=plain
 ```
 
-- **113 JVM tests** cover HUD framing/commands (golden bytes), `NavParser`, wording tables,
+- **115 JVM tests** cover HUD framing/commands (golden bytes), `NavParser`, wording tables,
   icon matching (including soft cw/ccw separation), the notification filter/liveness rules
   and retention caps.
 - **0 lint errors** (33 warnings, 1 hint at the time of writing; mostly KTX suggestions,

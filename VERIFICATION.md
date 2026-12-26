@@ -1,27 +1,52 @@
 # Verification
 
-Status for **HUD Link 1.4.4**. Field exports and device identifiers are private and are not
+Status for **HUD Link 1.4.5**. Field exports and device identifiers are private and are not
 in this repository; the numbers below are copied from the local verification runs.
 
 ## Build and automated checks
 
 | Check | Result |
 |---|---|
-| `testDebugUnitTest` | **113 / 113** passing (JVM) |
+| `testDebugUnitTest` | **115 / 115** passing (JVM) |
 | `lintDebug` | **0 errors**, 33 warnings, 1 hint (KTX suggestions, dependency-update notices, debug-only fields) |
 | `assembleDebug` | debug APK builds |
-| `assembleRelease` | signed release APK, 1,432,958 bytes, v2-signed, 16 KB-aligned |
+| `assembleRelease` | signed release APK, 1,432,962 bytes, v2-signed, 16 KB-aligned |
 | Permissions | release has no `ACCESS_MOCK_LOCATION`; no `INTERNET` permission |
 | Localization | 168 string keys each in `values`, `values-pl`, `values-de` |
-| Manifest/package | `com.meow.garminhudlink`, version 1.4.4 (versionCode 17), minSdk 24, targetSdk 37 |
+| Manifest/package | `com.meow.garminhudlink`, version 1.4.5 (versionCode 18), minSdk 24, targetSdk 37 |
 | Build environment | Windows 11, JDK 25 (Gradle daemon toolchain), Android SDK platform 37.0 |
 | GitHub Actions | Android CI green on `92172cd`, `b72daa7` and the 1.4.2 release; Release APK workflow green on tags (see Releases) |
 
 The 1.4.2/1.4.3 release APKs were installed and launched on an Android 12 phone; Home and
 the status notification rendered normally and the app was force-stopped after each desk
-check. During the 1.4.4 check **no phone was connected over adb**, so 1.4.4 was not
-installed on hardware; the HUD was also unreachable at the desk. The HUD-side items below
-remain pending and are not claimed as hardware-verified.
+check. During the 1.4.4 and 1.4.5 checks **no phone was connected over adb**; the HUD was
+also unreachable at the desk. The HUD-side items below remain pending and are not claimed as
+hardware-verified.
+
+## 1.4.5 roundabout-exit side + destination flag — field evidence
+
+The 2026-12-26 export showed two classes of wrong last directions:
+
+- **Generic roundabout exit glyphs.** `maneuver_roundabout_exit_ccw` has no side token and
+  all captured copies are byte-identical (MD5 `DAAC45F4…`). `fromIconName` defaulted to
+  LEFT. After a **straight-through** approach (`ccw_straight`), the HUD got `08 40 40`
+  at `14:45:35` (roundabout-left) instead of `08 10 10` (roundabout-straight). After a
+  **slight-left** approach it got `08 40 40` at `13:25:54` instead of `08 20 20`
+  (EASY_LEFT). After a normal-left approach the default LEFT was already right.
+  **Fix:** the exit-only glyph inherits the preceding roundabout state's angle
+  (`NavParser`); normal-left stays LEFT and straight/slight/right inherit their own angle.
+  Unit coverage: `genericRoundaboutExitInheritsStraightApproach` and
+  `genericRoundaboutExitInheritsSlightLeftApproach`.
+- **Destination approach side.** `maneuver_destination_left` appeared 23 times on the
+  2026-12-20 session and was hardcoded to `RIGHT + RIGHT_FLAG` (`01 40 04 00` at
+  `18:46:59`) although the glyph and approach were left. **Fix:** `arrive_left` /
+  `destination_left` now use LEFT (`01 40 40 00`); `_right` stays RIGHT; straight/plain
+  destination glyphs keep the field-tested RIGHT default. Covered by the extended
+  `arriveIconFamilyShowsDestinationFlag`.
+
+The trailing `maneuver_merge` at `14:46:21` remains a straight arrow: Maps'
+`maneuver_merge`, `maneuver_merge_left` and `maneuver_merge_right` templates are
+byte-identical (MD5 `17D0D0A5…`), so no side can be read from the icon.
 
 ## 1.4.4 roundabout cw/ccw fix — field evidence
 
@@ -124,6 +149,10 @@ log):
       left-exit frames) and plain turns stay plain (`01 01 00 40` / `04`).
 - [ ] Left roundabout exits (normal and sharp) render counter-clockwise
       (`01 08 40 40` / `01 08 80 80`), not clockwise (`01 04 ...`).
+- [ ] Side-agnostic roundabout exits inherit the approach: straight exit shows
+      `01 08 10 10`, slight-left exit shows `01 08 20 20`, normal-left stays `01 08 40 40`.
+- [ ] Left destination approach renders the left arrival flag (`01 40 40 00`), right
+      approach `01 40 04 00`.
 - [ ] With Cat mode OFF and no navigation, clear frames are sent every 4 s and the HUD does
       not fall back to “____”.
 - [ ] With speed ON and no navigation, a steady speed stays visible beyond 7 s (4 s

@@ -272,10 +272,13 @@ object NavParser {
                 // they fell through to the street branch and painted STRAIGHT all the way
                 // in). Maps 26.49 uses `arrive_left`/`arrive_right` (IoU 0.91) for this,
                 // not only `maneuver_destination_*`; accept either family. §5.3 arrival =
-                // ±90° + RightFlag; default side right per field report. The distance
+                // ±90° + RightFlag; take the side from the glyph name (arrive_left ->
+                // LEFT, arrive_right -> RIGHT). Older builds hardcoded RIGHT, so a
+                // left-side destination approach showed a right flag (2026-12-20
+                // export: maneuver_destination_left sent 01 40 04 00). The distance
                 // keeps counting down alongside the flag.
                 s = s.copy(
-                    angle = HudAngle.RIGHT, type = HudOutType.RIGHT_FLAG,
+                    angle = destinationFlagAngle(record.iconResName), type = HudOutType.RIGHT_FLAG,
                     rbExit = HudAngle.AS_DIRECTION, kind = ManeuverKind.ARRIVE,
                     street = street,
                 )
@@ -304,7 +307,23 @@ object NavParser {
         record.iconResName?.let { n ->
             DirectionWords.fromIconName(n)?.let { h ->
                 if (h.type != HudOutType.OFF) {
-                    s = s.copy(angle = h.angle, type = h.type, rbExit = h.rbExit, kind = h.kind)
+                    // Maps' `roundabout_exit_ccw` / `_cw` glyphs have no side token
+                    // (all captured exit icons are byte-identical) and fromIconName
+                    // defaults them to LEFT. The side was already announced by the
+                    // preceding `roundabout_enter_and_exit_*_{straight,slight_left,...}`
+                    // record, so inherit that angle instead of forcing LEFT. Field
+                    // 2026-12-26: a straight-through exit was shown as roundabout-left
+                    // (08 40 40 instead of 08 10 10) and a slight-left exit as LEFT
+                    // instead of EASY_LEFT.
+                    val exitOnly = isSideAgnosticRoundaboutExit(n)
+                    val inherited = prev?.takeIf { it.kind == ManeuverKind.ROUNDABOUT }?.angle
+                    val angle = if (exitOnly && inherited != null) inherited else h.angle
+                    s = s.copy(
+                        angle = angle,
+                        type = h.type,
+                        rbExit = if (exitOnly && inherited != null) angle else h.rbExit,
+                        kind = h.kind,
+                    )
                 }
             }
         }
@@ -318,6 +337,26 @@ object NavParser {
     }
 
     fun onRemoved() { state.value = null }
+
+    /** True for `maneuver_roundabout_exit_ccw/cw`-style generic exit glyphs that do
+     *  not say whether the exit is straight, slight, normal or sharp; the direction
+     *  must be inherited from the approach state. */
+    private fun isSideAgnosticRoundaboutExit(iconName: String): Boolean {
+        val n = iconName.lowercase()
+        if (!n.contains("roundabout") || !n.contains("exit")) return false
+        return listOf("left", "right", "straight", "u_turn").none { n.contains(it) }
+    }
+
+    /** Arrival flag side from the Maps destination/arrive glyph name; RIGHT stays the
+     *  default for side-agnostic/straight destination glyphs (field-verified default). */
+    private fun destinationFlagAngle(iconName: String?): HudAngle {
+        val n = iconName?.lowercase() ?: return HudAngle.RIGHT
+        return when {
+            n.contains("left") -> HudAngle.LEFT
+            n.contains("right") -> HudAngle.RIGHT
+            else -> HudAngle.RIGHT
+        }
+    }
 
     /** Hidden/faded word of the localized "sensitive notification content hidden"
      *  message: EN hidden, PL ukryta/ukryte/ukryty, DE ausgeblendet/verborgen, FR

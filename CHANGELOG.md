@@ -3,6 +3,30 @@
 All notable changes to HUD Link. Field exports, device identifiers and route details are
 kept private; entries below describe the behaviour changes only.
 
+## 1.4.5 — 2026-12-26
+
+- **Roundabout exits without a side token now inherit the approach direction.** Maps'
+  `maneuver_roundabout_exit_ccw` / `_cw` glyphs carry no left/right/straight token, and all
+  captured copies are byte-identical; `fromIconName` defaulted them to LEFT. The 2026-12-26
+  export shows the result: after a **straight-through** roundabout approach
+  (`ccw_straight`, 14:45:35) the exit frame was `08 40 40` (roundabout-left) instead of
+  `08 10 10` (roundabout-straight); after a **slight-left** approach (13:25:54) it was
+  `08 40 40` instead of `08 20 20` (EASY_LEFT). The parser now keeps the previous
+  roundabout angle for these generic exit records; normal-left exits stay LEFT, and
+  straight/slight/right approaches inherit their own angle. (`maneuver_roundabout_exit_right`
+  and other side-bearing exit names are unchanged.)
+- **Destination approach flag side follows the glyph.** `arrive_left` / `maneuver_destination_left`
+  were hardcoded to `RIGHT + RIGHT_FLAG`; the 2026-12-20 export showed a left-side
+  destination approach as `01 40 04 00` (right flag). The side now comes from the glyph:
+  left → LEFT (`01 40 40 00`), right → RIGHT, straight/side-agnostic keeps the field-tested
+  RIGHT default.
+- **Generic merge stays straight.** `maneuver_merge` is a Y-shaped glyph; Maps'
+  `maneuver_merge`, `_left` and `_right` templates are byte-identical (MD5 `17D0…1D7B`),
+  so no side exists to read. The HUD keeps the conservative straight arrow; this was not
+  changed.
+- Tests: +2 roundabout-exit inheritance tests and destination-side assertions → **115 tests**.
+- Version 1.4.5 (versionCode 18).
+
 ## 1.4.4 — 2026-12-22
 
 - **Fixed left roundabout exits showing clockwise (“English way”) instead of

@@ -639,10 +639,17 @@ class NavParserTest {
         // matched `arrive_left` at IoU 0.91 (not maneuver_destination_*). NavDumper now
         // recovers arrive* state glyphs; the parser must paint the arrival flag, not
         // fall through to STRAIGHT.
-        for (name in listOf("arrive_left", "arrive_right", "ic_arrive_left", "maneuver_destination_left")) {
+        for ((name, expectedAngle) in listOf(
+            "arrive_left" to HudAngle.LEFT,
+            "arrive_right" to HudAngle.RIGHT,
+            "ic_arrive_left" to HudAngle.LEFT,
+            "maneuver_destination_left" to HudAngle.LEFT,
+            "maneuver_destination_right" to HudAngle.RIGHT,
+            "maneuver_destination_straight" to HudAngle.RIGHT,
+        )) {
             NavParser.state.value = null
             val s = NavParser.ingest(rec(title = "260 m", iconResName = name))!!
-            assertEquals(HudAngle.RIGHT, s.angle)
+            assertEquals(expectedAngle, s.angle)
             assertEquals(HudOutType.RIGHT_FLAG, s.type)
             assertEquals(ManeuverKind.ARRIVE, s.kind)
             assertEquals(260, s.distanceM)
@@ -653,7 +660,7 @@ class NavParserTest {
         val field = NavParser.ingest(
             rec(title = "260 m", text = "Testowo 12  / 12", iconResName = "arrive_left"),
         )!!
-        assertEquals(HudAngle.RIGHT, field.angle)
+        assertEquals(HudAngle.LEFT, field.angle)
         assertEquals(HudOutType.RIGHT_FLAG, field.type)
         assertEquals(ManeuverKind.ARRIVE, field.kind)
         assertEquals(260, field.distanceM)
@@ -791,6 +798,71 @@ class NavParserTest {
         assertEquals(HudOutType.RIGHT_ROUNDABOUT, secondExit.type)
         assertEquals(HudAngle.RIGHT, secondExit.rbExit)
         assertEquals(ManeuverKind.ROUNDABOUT, secondExit.kind)
+    }
+
+    @Test
+    fun genericRoundaboutExitInheritsStraightApproach() {
+        // 2026-12-26: after a straight-through roundabout approach, the generic
+        // `maneuver_roundabout_exit_ccw` glyph (no side token) was defaulted to LEFT.
+        NavParser.state.value = null
+        val approach = NavParser.ingest(
+            rec(
+                timeMs = 1000, title = "0 m", text = "Tucholska",
+                iconResName = "maneuver_roundabout_enter_and_exit_ccw_straight",
+            ),
+        )!!
+        assertEquals(HudAngle.STRAIGHT, approach.angle)
+        assertEquals(HudOutType.RIGHT_ROUNDABOUT, approach.type)
+        val exit = NavParser.ingest(
+            rec(
+                timeMs = 2000, title = "40 m", text = "Tucholska",
+                iconResName = "maneuver_roundabout_exit_ccw",
+            ),
+        )!!
+        assertEquals(HudAngle.STRAIGHT, exit.angle)
+        assertEquals(HudAngle.STRAIGHT, exit.rbExit)
+        assertEquals(HudOutType.RIGHT_ROUNDABOUT, exit.type)
+        assertEquals(ManeuverKind.ROUNDABOUT, exit.kind)
+    }
+
+    @Test
+    fun genericRoundaboutExitInheritsSlightLeftApproach() {
+        // 2026-12-26: a slight-left exit was shown as a full LEFT instead of EASY_LEFT.
+        NavParser.state.value = null
+        NavParser.ingest(
+            rec(
+                timeMs = 1000, title = "0 m", text = "Przykładowa",
+                iconResName = "maneuver_roundabout_enter_and_exit_ccw_slight_left",
+            ),
+        )
+        val exit = NavParser.ingest(
+            rec(
+                timeMs = 2000, title = "40 m", text = "Przykładowa",
+                iconResName = "maneuver_roundabout_exit_ccw",
+            ),
+        )!!
+        assertEquals(HudAngle.EASY_LEFT, exit.angle)
+        assertEquals(HudAngle.EASY_LEFT, exit.rbExit)
+        assertEquals(HudOutType.RIGHT_ROUNDABOUT, exit.type)
+        assertEquals(ManeuverKind.ROUNDABOUT, exit.kind)
+        // A normal-left exit keeps the inherited LEFT; it must not flip to the
+        // generic default either.
+        NavParser.state.value = null
+        NavParser.ingest(
+            rec(
+                timeMs = 3000, title = "0 m", text = "Przykładowa",
+                iconResName = "maneuver_roundabout_enter_and_exit_ccw_normal_left",
+            ),
+        )
+        val left = NavParser.ingest(
+            rec(
+                timeMs = 4000, title = "40 m", text = "Przykładowa",
+                iconResName = "maneuver_roundabout_exit_ccw",
+            ),
+        )!!
+        assertEquals(HudAngle.LEFT, left.angle)
+        assertEquals(HudAngle.LEFT, left.rbExit)
+        assertEquals(HudOutType.RIGHT_ROUNDABOUT, left.type)
     }
 
 }
